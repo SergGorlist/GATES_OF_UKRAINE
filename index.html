@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ворота Україна — UKRAINE GATES</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ecee;--ink:#1c252c;--steel:#34424d;--blue:#007bb8;--frame:#00a2e8;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#151b20;--ink:#e8edf0;--steel:#5b6d7b;--blue:#4cc3f5}}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:400 16px/1.6 Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);padding:16px 20px 48px}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;line-height:1.15}
+h1{font-size:clamp(3rem,9vw,5.5rem)}
+h2{font-size:1.7rem;margin:40px 0 16px}
+a{color:var(--blue)}
+.mid{max-width:620px;margin:auto}
+nav{text-align:right}
+nav button{background:none;border:0;color:var(--blue);font:inherit;font-size:1.2rem;cursor:pointer;padding:4px 6px}
+nav button[aria-pressed=true]{font-weight:600;text-decoration:underline}
+.phone{display:block;text-align:right;font-size:1.3rem}
+.gate{height:120px;margin:20px 0;border:6px solid var(--steel);border-bottom-color:#f4c430;background:repeating-linear-gradient(90deg,transparent 0 20px,var(--steel) 20px 27px)}
+.btn{display:inline-block;background:#f4c430;color:#1c252c;padding:10px 18px;font-weight:600;text-decoration:none}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;max-width:1440px;margin:auto;text-align:left}
+.col{display:flex;flex-direction:column;gap:12px}
+.col p{flex:1;border-bottom:2px solid var(--steel)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#page .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.ph{aspect-ratio:5/3;border:4px solid var(--frame);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<nav><button data-l="0">УКР</button>/<button data-l="1">ENG</button>/<button data-l="2">RUS</button></nav>
+<a class="phone" href="tel:+380688181108">068-818-11-08</a>
+<main id="home">
+<header class="mid">
+<h1 data-t="name"></h1>
+<p data-t="sub"></p>
+<div class="gate"></div>
+<a class="btn" href="tel:+380688181108" data-t="btn"></a>
+</header>
+<h2 class="center" data-t="what"></h2>
+<div class="cols" id="cols"></div>
+<section class="mid">
+<h2 data-t="how"></h2>
+<ol><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol>
+<h2 data-t="contacts"></h2>
+<p><span data-t="tel"></span>: <a href="tel:+380688181108">068-818-11-08</a><br><span data-t="city"></span></p>
+</section>
+</main>
+<main id="page" hidden>
+<p><a href="#" data-t="back"></a></p>
+<h2 id="title"></h2>
+<div class="grid" id="more"></div>
+</main>
+<script>
+const T={
+name:["Ворота Україна","Ukraine Gates","Ворота Украина"],
+sub:["UKRAINE GATES. Металеві ворота на замовлення.","Custom-made metal gates.","UKRAINE GATES. Металлические ворота на заказ."],
+btn:["Замовити замір","Book a measurement","Заказать замер"],
+what:["Які ворота ми робимо","Gates we make","Какие ворота мы делаем"],
+how:["Як замовити","How to order","Как заказать"],
+s1:["Ви телефонуєте нам.","You call us.","Вы звоните нам."],
+s2:["Ми робимо замір і погоджуємо ціну.","We measure and agree on the price.","Мы делаем замер и согласуем цену."],
+s3:["Виготовляємо та встановлюємо ворота.","We make and install the gates.","Изготавливаем и устанавливаем ворота."],
+contacts:["Контакти","Contacts","Контакты"],
+tel:["Телефон","Phone","Телефон"],
+city:["м. Одеса","Odesa","г. Одесса"],
+back:["← На головну","← Back to home","← На главную"],
+all:["Більше прикладів","More examples","Больше примеров"]};
+const G=[
+["vidkatni",["Відкатні","Sliding","Откатные"],["Відсуваються вздовж паркану й не займають місця перед в’їздом.","Slide along the fence and take no space in the driveway.","Отодвигаются вдоль забора и не занимают места перед въездом."]],
+["rozpashni",["Розпашні","Swing","Распашные"],["Дві стулки, проста й надійна конструкція.","Two leaves, a simple and reliable design.","Две створки, простая и надёжная конструкция."]],
+["garazhni",["Гаражні","Garage","Гаражные"],["За розмірами вашого прорізу.","Made to fit your opening.","По размерам вашего проёма."]],
+["kovani",["Ковані","Wrought iron","Кованые"],["З візерунком за вашим ескізом.","With a pattern from your sketch.","С узором по вашему эскизу."]]];
+let l=0;
+try{l=+localStorage.getItem("lang")||0}catch(e){}
+const photos=(id,from,to)=>Array.from({length:to-from+1},(_,i)=>`<div class="ph"><img src="${id}-${from+i}.jpg" alt="" onerror="this.remove()"></div>`).join("");
+function draw(){
+document.documentElement.lang=["uk","en","ru"][l];
+document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[e.dataset.t][l]);
+document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===l));
+cols.innerHTML=G.map(([id,n,d])=>`<div class="col"><h3>${n[l]}</h3><p>${d[l]}</p><div class="grid">${photos(id,1,6)}</div><a class="btn center" href="#${id}">${T.all[l]}</a></div>`).join("");
+const g=G.find(x=>"#"+x[0]===location.hash);
+home.hidden=!!g;page.hidden=!g;
+if(g){title.textContent=g[1][l];more.innerHTML=photos(g[0],7,18)}
+}
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{l=+b.dataset.l;try{localStorage.setItem("lang",l)}catch(e){}draw()});
+onhashchange=()=>{draw();scrollTo(0,0)};
+draw();
+</script>
+</body>
+</html>
