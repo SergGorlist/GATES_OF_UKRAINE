@@ -30,16 +30,23 @@ nav button[aria-pressed=true]{font-weight:600;text-decoration:underline}
 .ph{aspect-ratio:5/3;border:4px solid var(--frame);overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .center{text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.banner{display:block;width:100%;max-width:1440px;height:auto;margin:12px auto}
+.ph img{cursor:zoom-in}
+dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#000}
+dialog img{width:100%;height:100%;object-fit:contain}
+dialog button{position:fixed;width:52px;height:52px;border:0;border-radius:50%;background:#000a;color:#fff;font-size:2rem;line-height:1;cursor:pointer}
+#prev,#next{top:calc(50% - 26px)}
+#prev{left:10px}#next{right:10px}#close{right:10px;top:10px}
 </style>
 </head>
 <body>
 <nav><button data-l="0">УКР</button>/<button data-l="1">ENG</button>/<button data-l="2">RUS</button></nav>
 <a class="phone" href="tel:+380688181108">068-818-11-08</a>
 <main id="home">
-<header class="mid">
-<h1 data-t="name"></h1>
-<p data-t="sub"></p>
-<div class="gate"></div>
+<header class="center">
+<h1 class="sr" data-t="name"></h1>
+<img class="banner" src="banner.jpg" alt="Ворота Україна. Якість, надійність, безпека, захист. Гарантія якості, індивідуальні рішення, професійний монтаж.">
 <a class="btn" href="tel:+380688181108" data-t="btn"></a>
 </header>
 <h2 class="center" data-t="what"></h2>
@@ -56,6 +63,12 @@ nav button[aria-pressed=true]{font-weight:600;text-decoration:underline}
 <h2 id="title"></h2>
 <div class="grid" id="more"></div>
 </main>
+<dialog id="box">
+<img id="big" alt="">
+<button id="prev" aria-label="Previous">‹</button>
+<button id="next" aria-label="Next">›</button>
+<button id="close" aria-label="Close">×</button>
+</dialog>
 <script>
 const T={
 name:["Ворота Україна","Ukraine Gates","Ворота Украина"],
@@ -78,7 +91,7 @@ const G=[
 ["kovani",["Ковані","Wrought iron","Кованые"],["З візерунком за вашим ескізом.","With a pattern from your sketch.","С узором по вашему эскизу."]]];
 let l=0;
 try{l=+localStorage.getItem("lang")||0}catch(e){}
-const photos=(id,from,to)=>Array.from({length:to-from+1},(_,i)=>`<div class="ph"><img src="${id}-${from+i}.jpg" alt="" onerror="this.remove()"></div>`).join("");
+const photos=(id,from,to)=>Array.from({length:to-from+1},(_,i)=>`<div class="ph"><img tabindex="0" src="${id}-${from+i}.jpg" alt="" onerror="this.remove()"></div>`).join("");
 function draw(){
 document.documentElement.lang=["uk","en","ru"][l];
 document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T[e.dataset.t][l]);
@@ -91,6 +104,18 @@ if(g){title.textContent=g[1][l];more.innerHTML=photos(g[0],7,18)}
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{l=+b.dataset.l;try{localStorage.setItem("lang",l)}catch(e){}draw()});
 onhashchange=()=>{draw();scrollTo(0,0)};
 draw();
+let list=[],k=0,x0=null;
+function show(i){k=(i+list.length)%list.length;big.src=list[k]}
+function open_(img){
+const all=[...img.closest(".grid").querySelectorAll("img")];
+list=all.map(e=>e.src);show(all.indexOf(img));box.showModal()}
+addEventListener("click",e=>{if(e.target.matches(".ph img"))open_(e.target)});
+addEventListener("keydown",e=>{
+if(box.open){if(e.key==="ArrowLeft")show(k-1);if(e.key==="ArrowRight")show(k+1)}
+else if(e.key==="Enter"&&e.target.matches(".ph img"))open_(e.target)});
+prev.onclick=()=>show(k-1);next.onclick=()=>show(k+1);close.onclick=()=>box.close();
+box.ontouchstart=e=>x0=e.touches[0].clientX;
+box.ontouchend=e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)show(k+(d<0?1:-1))};
 </script>
 </body>
 </html>
